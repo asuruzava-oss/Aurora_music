@@ -37,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: aurora-music-apk
-          path: android/build/app/outputs/flutter-apk/app-release.apk
+          path: android/app/build/outputs/flutter-apk/app-release.apk
 
       - name: Publish GitHub Release
         env:
@@ -46,4 +46,4 @@ jobs:
           gh release view v1.0.0-apk >/dev/null 2>&1 || \
             gh release create v1.0.0-apk --title "Aurora Music v1.0.0 — APK" \
               --notes "Release-сборка для установки на Android (подписана debug-ключом, ставится как обычный sideload-APK)."
-          gh release upload v1.0.0-apk android/build/app/outputs/flutter-apk/app-release.apk --clobber
+          gh release upload v1.0.0-apk android/app/build/outputs/flutter-apk/app-release.apk --clobber
