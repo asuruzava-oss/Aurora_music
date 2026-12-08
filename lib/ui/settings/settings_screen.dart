@@ -27,6 +27,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text('Ваши API-ключи (хранятся только на устройстве)',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          _credTile(context, 'SoundCloud client_id', 'soundcloud_client_id',
+              'из soundcloud.com/you/apps'),
+          _credTile(context, 'Spotify access token', 'spotify_access_token',
+              'из developer.spotify.com/dashboard'),
+          _credTile(context, 'YouTube Data API key', 'youtube_api_key',
+              'Google Cloud Console → YouTube Data API v3'),
+          const Divider(),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text('Источники музыки',
                 style: TextStyle(fontWeight: FontWeight.bold)),
           ),
@@ -87,6 +99,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               'через их официальные API. Ключи задаются через --dart-define и не хранятся в коде.',
               style: TextStyle(color: Colors.white54),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _credTile(
+      BuildContext context, String label, String key, String hint) {
+    final storage = ref.watch(storageProvider);
+    final current = storage.getCredential(key);
+    return ListTile(
+      leading: Icon(
+        current != null && current.isNotEmpty ? Icons.vpn_key : Icons.vpn_key_off,
+        color: current != null && current.isNotEmpty ? Colors.green : Colors.orange,
+      ),
+      title: Text(label),
+      subtitle: Text(current != null && current.isNotEmpty
+          ? 'Задан (${current.length} симв.)'
+          : 'Не задан — $hint'),
+      trailing: const Icon(Icons.edit),
+      onTap: () => _editCred(context, label, key),
+    );
+  }
+
+  void _editCred(BuildContext context, String label, String key) {
+    final storage = ref.read(storageProvider);
+    final controller = TextEditingController(text: storage.getCredential(key) ?? '');
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(label),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          decoration: const InputDecoration(hintText: 'Вставьте ключ/токен'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              await storage.setCredential(key, controller.text);
+              if (context.mounted) Navigator.pop(context);
+              setState(() {});
+            },
+            child: const Text('Сохранить'),
           ),
         ],
       ),
