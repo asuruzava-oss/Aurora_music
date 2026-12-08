@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../core/env.dart';
+import '../../core/creds.dart';
 import '../../models/track.dart';
 import 'music_source.dart';
 
@@ -36,7 +36,7 @@ class YouTubeMusicSource implements MusicSource {
   String get description => 'Поиск по каталогу YouTube Music (YouTube Data API)';
 
   @override
-  bool get isConfigured => Env.youtubeApiKey.isNotEmpty;
+  bool get isConfigured => Creds.youtubeApiKey().isNotEmpty;
 
   @override
   Future<List<Track>> search(String query, {int limit = 20}) async {
@@ -46,7 +46,7 @@ class YouTubeMusicSource implements MusicSource {
       'type': 'video',
       'maxResults': '$limit',
       'q': query,
-      'key': Env.youtubeApiKey,
+      'key': Creds.youtubeApiKey(),
     });
     final response = await _http.get(uri);
     if (response.statusCode != 200) return [];
