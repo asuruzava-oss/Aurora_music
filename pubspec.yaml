@@ -1,0 +1,30 @@
+name: aurora_music
+description: Aurora Music — мобильный плеер: локальная медиатека + онлайн-источники (SoundCloud, Spotify, YouTube Music, интернет-радио).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  just_audio: ^0.9.38
+  audio_service: ^0.18.15
+  on_audio_query: ^2.6.2
+  permission_handler: ^11.3.1
+  http: ^1.2.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  cached_network_image: ^3.3.1
+  rxdart: ^0.27.7
+  uuid: ^4.4.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

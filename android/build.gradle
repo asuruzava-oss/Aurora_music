@@ -1,0 +1,9 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "aurora_music"
+include ":app"
