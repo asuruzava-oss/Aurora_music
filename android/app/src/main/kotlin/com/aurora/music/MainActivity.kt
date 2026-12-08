@@ -1,7 +1,11 @@
 package com.aurora.music
 
 import android.content.ContentUris
+import android.content.ContentValues
+import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
+import java.io.File
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,10 +17,10 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channel)
             .setMethodCallHandler { call, result ->
-                if (call.method == "querySongs") {
-                    result.success(querySongs())
-                } else {
-                    result.notImplemented()
+                when (call.method) {
+                    "querySongs" -> result.success(querySongs())
+                    "insertAudio" -> result.success(insertAudio(call))
+                    else -> result.notImplemented()
                 }
             }
     }
@@ -69,5 +73,40 @@ class MainActivity : FlutterActivity() {
             }
         }
         return list
+    }
+
+    private fun insertAudio(call: io.flutter.plugin.common.MethodCall): String? {
+        val path = call.argument<String>("path") ?: return null
+        val src = File(path)
+        if (!src.exists()) return null
+
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, src.name)
+            put(MediaStore.Audio.Media.TITLE, call.argument<String>("title") ?: src.name)
+            put(MediaStore.Audio.Media.ARTIST, call.argument<String>("artist") ?: "Unknown artist")
+            put(MediaStore.Audio.Media.ALBUM, call.argument<String>("album") ?: "Aurora Music")
+            put(MediaStore.Audio.Media.MIME_TYPE, call.argument<String>("mime") ?: "audio/mpeg")
+            put(MediaStore.Audio.Media.DURATION, call.argument<Int>("durationMs")?.toLong() ?: 0L)
+            put(MediaStore.Audio.Media.IS_MUSIC, 1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/Aurora")
+            } else {
+                val musicDir = android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_MUSIC)
+                put(MediaStore.Audio.Media.DATA, File(musicDir, "Aurora/${src.name}").absolutePath)
+            }
+        }
+
+        val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        }
+        val uri: Uri? = contentResolver.insert(collection, values)
+        if (uri == null) return null
+        contentResolver.openOutputStream(uri)?.use { out ->
+            src.inputStream().use { input -> input.copyTo(out) }
+        }
+        return uri.toString()
     }
 }
