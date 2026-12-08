@@ -5,5 +5,4 @@ allprojects {
     }
 }
 
-rootProject.name = "aurora_music"
 include ":app"
