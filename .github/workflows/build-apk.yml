@@ -32,6 +32,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
+      - run: find . -name "*.apk" -not -path "*/\.*" 2>/dev/null
+
       - uses: actions/upload-artifact@v4
         with:
           name: aurora-music-apk
