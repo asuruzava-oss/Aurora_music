@@ -80,7 +80,8 @@ class YouTubeMusicSource implements MusicSource {
   @override
   Future<String?> resolveStreamUrl(Track track) async {
     final videoId = track.extras['videoId'] as String?;
-    if (videoId == null || _streamResolver == null) return null;
-    return _streamResolver(videoId);
+    final resolver = _streamResolver;
+    if (videoId == null || resolver == null) return null;
+    return resolver(videoId);
   }
 }
