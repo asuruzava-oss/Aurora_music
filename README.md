@@ -50,3 +50,9 @@ lib/
 
 ## APK
 Release-APK собирается автоматически через GitHub Actions (workflow `Build release APK`) и публикуется в [Releases](https://github.com/asuruzava-oss/aurora_music/releases).
+
+## Новые возможности
+
+- **Скачивание музыки на устройство**: меню трека → «Скачать на устройство». Файл сохраняется локально и на Android регистрируется в системной медиатеке (MediaStore, папка Music/Aurora). Скачанные треки — во вкладке «Библиотека → Загрузки».
+- **Источник без ключа**: Internet Archive (archive.org) — поиск и воспроизведение свободных аудио через публичный API, ключ не требуется.
+- **Свои API-ключи в приложении**: Настройки → «Ваши API-ключи» — SoundCloud client_id, Spotify token, YouTube API key вводятся вручную и хранятся только локально (Hive); --dart-define больше не обязателен.
