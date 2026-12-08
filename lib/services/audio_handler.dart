@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
@@ -18,7 +20,7 @@ class AuroraAudioHandler extends BaseAudioHandler with SeekHandler {
 
   AuroraAudioHandler._() {
     _playerSubscription = player.playbackEventStream.listen(_onPlaybackEvent);
-    _player.currentIndexStream.listen((index) {
+    player.currentIndexStream.listen((index) {
       if (index != null && index < _mediaItems.length) {
         mediaItem.add(_mediaItems[index]);
       }
@@ -35,7 +37,7 @@ class AuroraAudioHandler extends BaseAudioHandler with SeekHandler {
     return _instance!;
   }
 
-  late final Stream<void> _playerSubscription;
+  late final StreamSubscription<PlaybackEvent> _playerSubscription;
   List<MediaItem> _mediaItems = [];
 
   // --- Queue management ----------------------------------------------------
