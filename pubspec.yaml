@@ -1,5 +1,5 @@
 name: aurora_music
-description: Aurora Music — мобильный плеер: локальная медиатека + онлайн-источники (SoundCloud, Spotify, YouTube Music, интернет-радио).
+description: "Aurora Music — мобильный плеер: локальная медиатека + онлайн-источники (SoundCloud, Spotify, YouTube Music, интернет-радио)."
 publish_to: "none"
 version: 1.0.0+1
 
