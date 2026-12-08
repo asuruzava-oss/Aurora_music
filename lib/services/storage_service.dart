@@ -9,6 +9,8 @@ class StorageService {
   static const _playlistsBox = 'playlists';
   static const _favoritesBox = 'favorites';
   static const _radioBox = 'radio_stations';
+  static const _credsBox = 'credentials';
+  static const _downloadsBox = 'downloads';
 
   static StorageService? _instance;
   static StorageService get instance => _instance ??= StorageService._();
@@ -21,12 +23,16 @@ class StorageService {
       Hive.openBox(_playlistsBox),
       Hive.openBox(_favoritesBox),
       Hive.openBox(_radioBox),
+      Hive.openBox(_credsBox),
+      Hive.openBox(_downloadsBox),
     ]);
   }
 
   Box get _playlists => Hive.box(_playlistsBox);
   Box get _favorites => Hive.box(_favoritesBox);
   Box get _radio => Hive.box(_radioBox);
+  Box get _creds => Hive.box(_credsBox);
+  Box get _downloads => Hive.box(_downloadsBox);
 
   // --- Playlists -----------------------------------------------------------
 
@@ -82,4 +88,28 @@ class StorageService {
   }
 
   Future<void> removeRadioStation(String id) => _radio.delete(id);
+
+  // --- API credentials (вводятся в настройках, хранятся локально) ---------
+
+  String? getCredential(String key) => _creds.get(key) as String?;
+
+  Future<void> setCredential(String key, String value) async {
+    if (value.trim().isEmpty) {
+      await _creds.delete(key);
+    } else {
+      await _creds.put(key, value.trim());
+    }
+  }
+
+  // --- Downloads -----------------------------------------------------------
+
+  List<Track> getDownloads() {
+    return _downloads.values
+        .map((e) => Track.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  Future<void> saveDownload(Track track) => _downloads.put(track.id, track.toJson());
+
+  Future<void> removeDownload(String id) => _downloads.delete(id);
 }
