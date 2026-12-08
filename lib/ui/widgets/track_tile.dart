@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../models/track.dart';
+import '../../providers/downloads_provider.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/player_provider.dart';
 import '../../providers/playlist_provider.dart';
@@ -63,10 +64,15 @@ class TrackTile extends ConsumerWidget {
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, color: Colors.white70),
             onSelected: (value) => _onMenu(context, ref, value),
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'play', child: Text('Воспроизвести')),
-              PopupMenuItem(value: 'queue', child: Text('Добавить в очередь')),
-              PopupMenuItem(value: 'playlist', child: Text('Добавить в плейлист')),
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: 'play', child: Text('Воспроизвести')),
+              const PopupMenuItem(value: 'queue', child: Text('Добавить в очередь')),
+              const PopupMenuItem(value: 'playlist', child: Text('Добавить в плейлист')),
+              PopupMenuItem(
+                value: 'download',
+                enabled: track.playable,
+                child: const Text('Скачать на устройство'),
+              ),
             ],
           ),
         ],
@@ -120,7 +126,33 @@ class TrackTile extends ConsumerWidget {
       case 'playlist':
         _showPlaylistPicker(context, ref);
         break;
+      case 'download':
+        _download(context, ref);
+        break;
     }
+  }
+
+  Future<void> _download(BuildContext context, WidgetRef ref) async {
+    if (!track.playable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Этот источник не отдаёт прямой поток — скачать нельзя'),
+        ),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Скачивание…')),
+    );
+    final saved = await ref.read(downloadServiceProvider).download(track);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(saved != null
+            ? 'Сохранено: ${saved.title}'
+            : 'Не удалось скачать трек'),
+      ),
+    );
   }
 
   void _showPlaylistPicker(BuildContext context, WidgetRef ref) {
