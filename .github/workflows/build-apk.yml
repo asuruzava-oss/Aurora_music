@@ -26,18 +26,22 @@ jobs:
 
       - run: flutter config --no-analytics
       - run: flutter pub get
-      - run: flutter build apk --release --split-per-abi
+      - name: Build release APK via Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: aurora-music-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.0.0-apk build/app/outputs/flutter-apk/*.apk \
+          gh release create v1.0.0-apk build/app/outputs/flutter-apk/app-release.apk \
             --title "Aurora Music v1.0.0 — APK" \
             --notes "Release-сборка для установки на Android (подписана debug-ключом, ставится как обычный sideload-APK)." \
             --clobber
