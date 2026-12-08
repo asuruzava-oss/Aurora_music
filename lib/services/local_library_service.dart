@@ -1,13 +1,14 @@
 import 'dart:io';
 
-import 'package:on_audio_query/on_audio_query.dart';
+import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../models/track.dart';
 
-/// Сканирует аудиофайлы, хранящиеся на устройстве.
+/// Сканирует аудиофайлы устройства через нативный MethodChannel
+/// (MediaStore на Android, см. MainActivity.kt).
 class LocalLibraryService {
-  final OnAudioQuery _query = OnAudioQuery();
+  static const _channel = MethodChannel('com.aurora.music/audio_query');
 
   Future<bool> ensurePermission() async {
     if (Platform.isAndroid) {
@@ -16,32 +17,33 @@ class LocalLibraryService {
       final storage = await Permission.storage.request();
       return storage.isGranted;
     }
-    if (Platform.isIOS) {
-      return _query.requestPermission();
-    }
     return true;
   }
 
   Future<List<Track>> fetchTracks() async {
+    if (!Platform.isAndroid) return [];
     final granted = await ensurePermission();
     if (!granted) return [];
 
-    final songs = await _query.querySongs(
-      sortType: SongSortType.TITLE,
-      orderType: OrderType.ASC,
-      uriType: UriType.EXTERNAL,
-    );
+    final raw =
+        await _channel.invokeListMethod<Map<dynamic, dynamic>>('querySongs') ??
+            const [];
 
-    return songs
-        .where((s) => (s.duration ?? 0) >= 1000)
+    return raw
         .map(
-          (s) => Track(
-            id: 'local_${s.id}',
-            title: s.title?.isNotEmpty == true ? s.title! : 'Без названия',
-            artist: s.artist?.isNotEmpty == true ? s.artist! : 'Неизвестный исполнитель',
-            album: s.album ?? '',
-            duration: s.duration != null ? Duration(milliseconds: s.duration!) : null,
-            streamUrl: s.uri ?? s.data,
+          (m) => Track(
+            id: 'local_${m['id']}',
+            title: (m['title'] as String?)?.isNotEmpty == true
+                ? m['title'] as String
+                : 'Без названия',
+            artist: (m['artist'] as String?)?.isNotEmpty == true
+                ? m['artist'] as String
+                : 'Неизвестный исполнитель',
+            album: m['album'] as String? ?? '',
+            duration: m['duration'] != null
+                ? Duration(milliseconds: (m['duration'] as num).toInt())
+                : null,
+            streamUrl: (m['uri'] as String?) ?? (m['data'] as String?),
             sourceId: 'local',
             origin: TrackOrigin.local,
           ),
