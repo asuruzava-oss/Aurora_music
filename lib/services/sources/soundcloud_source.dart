@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../core/env.dart';
+import '../../core/creds.dart';
 import '../../models/track.dart';
 import 'music_source.dart';
 
@@ -26,14 +26,14 @@ class SoundCloudSource implements MusicSource {
   String get description => 'Поиск и воспроизведение треков SoundCloud';
 
   @override
-  bool get isConfigured => Env.soundcloudClientId.isNotEmpty;
+  bool get isConfigured => Creds.soundcloudClientId().isNotEmpty;
 
   @override
   Future<List<Track>> search(String query, {int limit = 20}) async {
     if (!isConfigured) return [];
     final uri = Uri.parse('$_api/tracks').replace(queryParameters: {
       'q': query,
-      'client_id': Env.soundcloudClientId,
+      'client_id': Creds.soundcloudClientId(),
       'limit': '$limit',
     });
     final response = await _http.get(uri);
@@ -60,7 +60,7 @@ class SoundCloudSource implements MusicSource {
           : null,
       artworkUrl: artwork?.replaceFirst('-large', '-t500x500'),
       streamUrl:
-          '$_api/tracks/$id/stream?client_id=${Env.soundcloudClientId}',
+          '$_api/tracks/$id/stream?client_id=${Creds.soundcloudClientId()}',
       sourceId: 'soundcloud',
       origin: TrackOrigin.online,
       extras: {'permalink': e['permalink_url']},
