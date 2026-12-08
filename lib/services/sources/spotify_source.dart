@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../core/env.dart';
+import '../../core/creds.dart';
 import '../../models/track.dart';
 import 'music_source.dart';
 
@@ -32,10 +32,10 @@ class SpotifySource implements MusicSource {
       'Поиск по каталогу Spotify (воспроизведение — через Spotify SDK с Premium)';
 
   @override
-  bool get isConfigured => Env.spotifyAccessToken.isNotEmpty;
+  bool get isConfigured => Creds.spotifyAccessToken().isNotEmpty;
 
   Map<String, String> get _headers => {
-        'Authorization': 'Bearer ${Env.spotifyAccessToken}',
+        'Authorization': 'Bearer ${Creds.spotifyAccessToken()}',
       };
 
   @override
