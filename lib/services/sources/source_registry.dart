@@ -9,6 +9,7 @@ import 'radio_source.dart';
 import 'soundcloud_source.dart';
 import 'spotify_source.dart';
 import 'youtube_music_source.dart';
+import 'archive_org_source.dart';
 
 /// Реестр всех доступных источников музыки.
 class SourceRegistry {
@@ -18,6 +19,7 @@ class SourceRegistry {
       : sources = [
           LocalSource(LocalLibraryService()),
           RadioSource(StorageService.instance),
+          ArchiveOrgSource(httpClient: client),
           SoundCloudSource(httpClient: client),
           SpotifySource(httpClient: client),
           YouTubeMusicSource(httpClient: client),
